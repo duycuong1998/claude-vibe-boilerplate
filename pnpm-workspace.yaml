@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - '@swc/core'
+  - esbuild
+  - msw
+  - prisma
+# Security patches for packages pulled in by Prisma. Remove once Prisma upgrades them.
+overrides:
+  effect@<3.22.1: ^3.22.1
+  mysql2@<3.25.0: ^3.25.0

@@ -1,0 +1,9 @@
+# Development image shared by api and web. The production image is infra/Dockerfile.
+FROM node:24-bookworm-slim
+RUN corepack enable
+WORKDIR /repo
+# Download packages in their own layer, rebuilt only when pnpm-lock.yaml changes.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm fetch
+COPY . .
+RUN pnpm install --frozen-lockfile --offline

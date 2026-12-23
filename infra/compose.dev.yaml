@@ -1,0 +1,96 @@
+# Docker for local development.
+#   pnpm docker:dev    runs web, api, PostgreSQL and SeaweedFS, and reloads on code changes.
+#   pnpm services:up   runs only PostgreSQL and SeaweedFS; start web and api with `pnpm dev`.
+#
+# Docker Compose Watch copies code into the container instead of using a bind mount: on Windows,
+# changes in a folder mounted from a Windows drive often never reach the watcher in the container.
+# A name per project keeps data volumes separate.
+name: ${PROJECT_NAME:?}-dev
+
+services:
+  web:
+    profiles: [app]
+    image: ${PROJECT_NAME}-dev
+    build: &dev-build
+      context: ..
+      dockerfile: infra/Dockerfile.dev
+    command: pnpm exec turbo run dev --filter=@app/web...
+    init: true
+    environment:
+      WEB_HOST: 0.0.0.0
+      API_URL: http://api:3000
+    ports: ['127.0.0.1:${WEB_PORT:-5173}:5173']
+    depends_on:
+      api: { condition: service_healthy }
+    develop:
+      watch:
+        - { action: sync, path: ../apps/web/src, target: /repo/apps/web/src }
+        - { action: sync, path: ../apps/web/index.html, target: /repo/apps/web/index.html }
+        - { action: sync, path: ../packages/shared/src, target: /repo/packages/shared/src }
+        - { action: rebuild, path: ../apps/web/vite.config.ts }
+        - { action: rebuild, path: ../pnpm-lock.yaml }
+
+  api:
+    profiles: [app]
+    image: ${PROJECT_NAME}-dev
+    build: *dev-build
+    # Every restart regenerates the Prisma Client and applies new migrations.
+    command: sh -c "pnpm --filter @app/api db:generate && pnpm db:deploy && exec pnpm exec turbo run dev --filter=@app/api..."
+    init: true
+    environment:
+      API_PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+    ports: ['127.0.0.1:${API_PORT:-3000}:3000']
+    depends_on:
+      postgres: { condition: service_healthy }
+      seaweedfs: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      retries: 60
+    develop:
+      watch:
+        - { action: sync, path: ../apps/api/src, target: /repo/apps/api/src, ignore: [generated/] }
+        - { action: sync+restart, path: ../apps/api/prisma, target: /repo/apps/api/prisma }
+        - { action: sync+restart, path: ../packages/shared/src, target: /repo/packages/shared/src }
+        - { action: rebuild, path: ../pnpm-lock.yaml }
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5432}:5432']
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      retries: 30
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.48_large_disk
+    command: server -dir=/data -s3 -s3.port=8333 -ip.bind=0.0.0.0
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?}
+    ports: ['127.0.0.1:${S3_PORT:-8333}:8333']
+    volumes: ['seaweedfs:/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 8333']
+      interval: 2s
+      retries: 30
+
+volumes:
+  postgres:
+  seaweedfs:
