@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
 import { createNoteSchema, noteSchema, type CreateNote, type Note } from '@app/shared';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { NotesService } from './notes.service.js';
@@ -41,7 +41,7 @@ export class NotesController {
    * @returns Promise that resolves when the note is deleted.
    */
   @Delete(':id')
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', new ZodPipe(noteSchema.shape.id)) id: string): Promise<void> {
     return this.notes.remove(id);
   }

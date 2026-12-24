@@ -38,7 +38,8 @@ Editing, searching, pagination.
 
 ## History
 
-| Date       | Change                                                | Task     |
-| ---------- | ----------------------------------------------------- | -------- |
-| 2026-12-23 | On-screen text and error messages changed to English. | Template |
-| 2026-12-23 | Add, list and delete.                                 | Template |
+| Date       | Change                                                                | Task     |
+| ---------- | --------------------------------------------------------------------- | -------- |
+| 2026-12-24 | Limits, paths and error codes moved to constants. Behavior unchanged. | Template |
+| 2026-12-23 | On-screen text and error messages changed to English.                 | Template |
+| 2026-12-23 | Add, list and delete.                                                 | Template |

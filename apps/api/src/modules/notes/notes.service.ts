@@ -18,7 +18,7 @@ export class NotesService {
   /**
    * Gets the most recent notes.
    *
-   * @returns At most 100 notes, newest first. Empty when there are none.
+   * @returns At most `MAX_NOTES` notes, newest first. Empty when there are none.
    */
   async list(): Promise<Note[]> {
     const rows = await this.prisma.note.findMany({

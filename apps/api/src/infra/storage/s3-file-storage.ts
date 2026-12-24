@@ -12,6 +12,9 @@ import type { Readable } from 'node:stream';
 import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { FileStorage } from './file-storage.js';
 
+/** The S3 client requires a region, SeaweedFS ignores it. */
+const S3_REGION = 'us-east-1';
+
 /** File storage over the S3 protocol, works with SeaweedFS and other S3 stores. */
 @Injectable()
 export class S3FileStorage extends FileStorage implements OnModuleDestroy {
@@ -29,7 +32,7 @@ export class S3FileStorage extends FileStorage implements OnModuleDestroy {
     this.bucket = config.S3_BUCKET;
     this.client = new S3Client({
       endpoint: config.S3_ENDPOINT,
-      region: 'us-east-1',
+      region: S3_REGION,
       forcePathStyle: true,
       credentials: { accessKeyId: config.S3_ACCESS_KEY, secretAccessKey: config.S3_SECRET_KEY },
     });

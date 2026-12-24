@@ -1,10 +1,12 @@
 import {
   Catch,
   HttpException,
+  HttpStatus,
   Logger,
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
+import { ERROR_CODES } from '@app/shared';
 import type { Response } from 'express';
 import { ResponsibilityChain } from '../responsibility-chain.js';
 import type { ErrorHandler, ErrorReply } from './error-reply.js';
@@ -46,10 +48,10 @@ export class ErrorFilter implements ExceptionFilter {
   private replyUnexpected(error: unknown): ErrorReply {
     this.logger.error(error instanceof Error ? error.stack : String(error));
     return {
-      status: error instanceof HttpException ? error.getStatus() : 500,
+      status: error instanceof HttpException ? error.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR,
       body: {
         error: 'Something went wrong on the server, please try again later',
-        code: 'INTERNAL',
+        code: ERROR_CODES.INTERNAL,
       },
     };
   }

@@ -5,6 +5,14 @@ import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { useCreateNote } from '../api/noteQueries';
 import styles from './NoteForm.module.css';
 
+const CONTENT_ROWS = 3;
+const IDS = {
+  title: 'note-title',
+  titleError: 'note-title-error',
+  content: 'note-content',
+  contentError: 'note-content-error',
+} as const;
+
 /**
  * Form for adding a note. Clears its fields after saving and keeps the typed text on failure.
  *
@@ -29,25 +37,25 @@ export function NoteForm() {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)} noValidate>
       {createNote.isError && <ErrorMessage error={createNote.error} />}
-      <label htmlFor="note-title">Title</label>
+      <label htmlFor={IDS.title}>Title</label>
       <input
-        id="note-title"
+        id={IDS.title}
         aria-invalid={errors.title !== undefined}
-        aria-describedby="note-title-error"
+        aria-describedby={IDS.titleError}
         {...register('title')}
       />
-      <p id="note-title-error" className={styles.error}>
+      <p id={IDS.titleError} className={styles.error}>
         {errors.title?.message}
       </p>
-      <label htmlFor="note-content">Content</label>
+      <label htmlFor={IDS.content}>Content</label>
       <textarea
-        id="note-content"
-        rows={3}
+        id={IDS.content}
+        rows={CONTENT_ROWS}
         aria-invalid={errors.content !== undefined}
-        aria-describedby="note-content-error"
+        aria-describedby={IDS.contentError}
         {...register('content')}
       />
-      <p id="note-content-error" className={styles.error}>
+      <p id={IDS.contentError} className={styles.error}>
         {errors.content?.message}
       </p>
       <button type="submit" disabled={createNote.isPending}>

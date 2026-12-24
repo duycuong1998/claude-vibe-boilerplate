@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+const DEFAULT_API_PORT = 3000;
+
 const configSchema = z.object({
-  API_PORT: z.coerce.number().int().positive().default(3000),
+  API_PORT: z.coerce.number().int().positive().default(DEFAULT_API_PORT),
   DATABASE_URL: z.string().min(1),
   S3_ENDPOINT: z.url(),
   S3_BUCKET: z.string().min(1),

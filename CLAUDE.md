@@ -51,7 +51,8 @@ The `notes` feature is the sample to follow: `packages/shared/src/note.ts`, `app
     - Shows every state that exists: with data, empty, error, no permission.
 13. Every deploy to `dev`, `stg` or `production` has two separate commits: the code commit before deploying and the log commit after. Which file belongs to which commit: `infra/DEPLOY.md`.
 14. When creating or changing a class or function, comment it by `docs/COMMENTS.md`: purpose, each parameter, result.
-15. When a request contradicts a rule or the business logic is unclear: stop and ask.
+15. No hardcoded values in the web or the API: numbers, paths, URLs, statuses, roles and repeated text become named constants, as described in `docs/CONSTANTS.md`. Read it before writing code.
+16. When a request contradicts a rule or the business logic is unclear: stop and ask.
 
 ## Language
 

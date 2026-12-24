@@ -15,6 +15,7 @@ const NOT_FEATURES = new Set(['health']);
 const SPREAD_ROOTS = ['packages/shared/src', 'apps/api/prisma/schema', 'apps/web/src/pages'];
 // Shared by the whole app, belongs to no feature.
 const NO_FEATURE = new Set([
+  'packages/shared/src/api.ts',
   'packages/shared/src/error.ts',
   'packages/shared/src/index.ts',
   'apps/api/prisma/schema/base.prisma',

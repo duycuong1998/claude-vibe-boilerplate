@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 import jsdoc from 'eslint-plugin-jsdoc';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
-import { commentRules, namingConvention } from '../../eslint.config.js';
+import { commentRules, constantRules, namingConvention } from '../../eslint.config.js';
 
 export default defineConfig(
   globalIgnores(['dist', 'src/generated']),
@@ -46,8 +46,18 @@ export default defineConfig(
   {
     files: ['**/*.ts'],
     ignores: ['test/**', 'src/test/**', '**/*.test.*', '*.config.ts'],
-    plugins: { jsdoc },
-    rules: commentRules,
+    plugins: { jsdoc, ...constantRules.plugins },
+    rules: { ...commentRules, ...constantRules.rules },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/config/**', '**/*.test.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { object: 'process', property: 'env', message: 'Read configuration through APP_CONFIG.' },
+      ],
+    },
   },
   prettier,
 );

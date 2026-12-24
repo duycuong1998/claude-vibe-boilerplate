@@ -231,13 +231,13 @@
               <td><code>POST /api/notes</code></td>
               <td><code>title</code>, <code>content</code></td>
               <td>201, the created note</td>
-              <td>400 "Enter a title"</td>
+              <td>400 <code>BAD_REQUEST</code> "Enter a title"</td>
             </tr>
             <tr>
               <td><code>DELETE /api/notes/:id</code></td>
               <td></td>
               <td>204, no content</td>
-              <td>404 "Note not found"</td>
+              <td>404 <code>NOT_FOUND</code> "Note not found"</td>
             </tr>
           </tbody>
         </table>

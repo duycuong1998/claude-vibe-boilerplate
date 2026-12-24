@@ -48,6 +48,7 @@ shared/                   Used by several features, holds no business logic
   api/                    The only place that calls the server
   ui/                     Shared components
   hooks/                  When needed: shared hooks
+  routes.ts               Address of each page
 styles/                   Colors, font sizes, spacing and global CSS
 test/                     Shared test tools
 ```
@@ -60,22 +61,23 @@ Zod schemas and types exchanged between web and API, one file per feature, expor
 
 ## Where new code goes
 
-| To add                                  | Put it in                                                             |
-| --------------------------------------- | --------------------------------------------------------------------- |
-| Data sent to or received from the API   | `packages/shared/src/<name>.ts`                                       |
-| New table                               | `apps/api/prisma/schema/<name>.prisma`, then create a migration       |
-| New endpoint or business logic          | `apps/api/src/modules/<name>`, declared in `app.module.ts`            |
-| External service: email, payment, AI    | `apps/api/src/infra/<name>`: contract and implementation              |
-| Handler chain (Chain of Responsibility) | The module using it, file `<name>.handler.ts`, see `ARCHITECTURE.md`  |
-| Sign-in or permission check used widely | A guard in `apps/api/src/common`                                      |
-| Environment variable                    | `apps/api/src/config/config.ts`, `.env.example` and the compose files |
-| New page                                | `apps/web/src/pages/<Name>Page.tsx`, with its path in `App.tsx`       |
-| On-screen feature                       | `apps/web/src/features/<name>`                                        |
-| Button, table or dialog used widely     | `apps/web/src/shared/ui`                                              |
-| Page showing a feature visually         | `docs/artifacts/<name>.html`                                          |
-| Feature document                        | `docs/features/<name>.md`                                             |
-| API test                                | `apps/api/test/<name>.test.ts`                                        |
-| Test of a pure function or a screen     | Next to the tested file, ending in `.test.ts` or `.test.tsx`          |
+| To add                                  | Put it in                                                                                     |
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Data sent to or received from the API   | `packages/shared/src/<name>.ts`                                                               |
+| New table                               | `apps/api/prisma/schema/<name>.prisma`, then create a migration                               |
+| New endpoint or business logic          | `apps/api/src/modules/<name>`, declared in `app.module.ts`                                    |
+| External service: email, payment, AI    | `apps/api/src/infra/<name>`: contract and implementation                                      |
+| Handler chain (Chain of Responsibility) | The module using it, file `<name>.handler.ts`, see `ARCHITECTURE.md`                          |
+| Sign-in or permission check used widely | A guard in `apps/api/src/common`                                                              |
+| Environment variable                    | `apps/api/src/config/config.ts`, `.env.example` and the compose files                         |
+| New page                                | `apps/web/src/pages/<Name>Page.tsx`, its address in `shared/routes.ts`, declared in `App.tsx` |
+| On-screen feature                       | `apps/web/src/features/<name>`                                                                |
+| Button, table or dialog used widely     | `apps/web/src/shared/ui`                                                                      |
+| Constant                                | See `CONSTANTS.md`                                                                            |
+| Page showing a feature visually         | `docs/artifacts/<name>.html`                                                                  |
+| Feature document                        | `docs/features/<name>.md`                                                                     |
+| API test                                | `apps/api/test/<name>.test.ts`                                                                |
+| Test of a pure function or a screen     | Next to the tested file, ending in `.test.ts` or `.test.tsx`                                  |
 
 A complete feature is built in this order: `packages/shared` → table and migration → `modules` and tests → `features` → `pages` and tests → `docs/features` and `docs/artifacts`.
 

@@ -38,6 +38,7 @@ docs/
   features/             One document per feature
   artifacts/            One HTML page per feature, showing it visually
   COMMENTS.md           Comment rules for classes and functions
+  CONSTANTS.md          No hardcoded values: what becomes a constant and where it goes
   ARCHITECTURE.md       Request flow and the Chain of Responsibility pattern
   SECURITY.md           Security rules
   STRUCTURE.md          Source tree and where new code goes

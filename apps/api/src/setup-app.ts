@@ -1,3 +1,4 @@
+import { API_PREFIX } from '@app/shared';
 import type { INestApplication } from '@nestjs/common';
 import helmet from 'helmet';
 import { ErrorFilter } from './common/errors/error.filter.js';
@@ -11,7 +12,7 @@ import { PrismaErrorHandler } from './infra/prisma/prisma-error.handler.js';
  */
 export function setupApp(app: INestApplication): void {
   app.use(helmet());
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix(API_PREFIX);
   app.useGlobalFilters(new ErrorFilter([new HttpErrorHandler(), new PrismaErrorHandler()]));
   app.enableShutdownHooks();
 }

@@ -1,7 +1,11 @@
-import { apiErrorSchema } from '@app/shared';
+import { API_PREFIX, apiErrorSchema } from '@app/shared';
 import type { z } from 'zod';
 import { ApiError } from './ApiError';
 
+/** Codes for failures the server could not describe itself. */
+const CLIENT_ERROR_CODES = { network: 'NETWORK', unknown: 'UNKNOWN' } as const;
+/** `ApiError` status when no response arrived. */
+const NO_RESPONSE_STATUS = 0;
 const FALLBACK_MESSAGE = 'Something went wrong on the server, please try again later';
 
 /**
@@ -19,13 +23,17 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
     init.headers = { 'Content-Type': 'application/json' };
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(`/api${path}`, init).catch(() => {
-    throw new ApiError('Could not reach the server', 0, 'NETWORK');
+  const response = await fetch(`/${API_PREFIX}${path}`, init).catch(() => {
+    throw new ApiError(
+      'Could not reach the server',
+      NO_RESPONSE_STATUS,
+      CLIENT_ERROR_CODES.network,
+    );
   });
   if (response.ok) return response;
   const parsed = apiErrorSchema.safeParse(await response.json().catch(() => undefined));
   if (parsed.success) throw new ApiError(parsed.data.error, response.status, parsed.data.code);
-  throw new ApiError(FALLBACK_MESSAGE, response.status, 'UNKNOWN');
+  throw new ApiError(FALLBACK_MESSAGE, response.status, CLIENT_ERROR_CODES.unknown);
 }
 
 /** The only place that calls the server. Every response is validated with a schema. */

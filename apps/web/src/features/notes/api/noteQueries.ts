@@ -2,12 +2,13 @@ import { noteListSchema, noteSchema, type CreateNote } from '@app/shared';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/shared/api';
 
+const NOTES_PATH = '/notes';
 const noteKeys = { all: ['notes'] as const };
 
 /** Query for the note list, used with `useQuery`. */
 export const noteListQuery = queryOptions({
   queryKey: noteKeys.all,
-  queryFn: () => apiClient.get('/notes', noteListSchema),
+  queryFn: () => apiClient.get(NOTES_PATH, noteListSchema),
 });
 
 /**
@@ -18,7 +19,7 @@ export const noteListQuery = queryOptions({
 export function useCreateNote() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateNote) => apiClient.post('/notes', input, noteSchema),
+    mutationFn: (input: CreateNote) => apiClient.post(NOTES_PATH, input, noteSchema),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: noteKeys.all }),
   });
 }
@@ -31,7 +32,7 @@ export function useCreateNote() {
 export function useDeleteNote() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete(`/notes/${encodeURIComponent(id)}`),
+    mutationFn: (id: string) => apiClient.delete(`${NOTES_PATH}/${encodeURIComponent(id)}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: noteKeys.all }),
   });
 }
